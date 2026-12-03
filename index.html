@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Numbers Practice</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fff8ec;--card:#fff;--ink:#2b2b3a;--mute:#6b6b80;--accent:#ff7a45;--ok:#2e9e5b;--bad:#d64545;--line:#f0e2c8;--l:42%;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1b26;--card:#2a2736;--ink:#f3f0fa;--mute:#a9a4bd;--accent:#ff9466;--ok:#4cc17f;--bad:#ff7070;--line:#3d3950;--l:70%;color-scheme:dark}}
@@ -23,7 +24,7 @@ button.opt.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
 .big{font-size:40px;font-weight:800;text-align:center;direction:ltr}
 .prog{color:var(--mute);font-size:15px}
 .fb{text-align:center;font-size:22px;min-height:34px;font-weight:700}
-.field{position:relative;height:380px;border:2px dashed var(--line);border-radius:16px;overflow:hidden;direction:ltr}
+.field{position:relative;height:440px;border:2px dashed var(--line);border-radius:16px;overflow:hidden;direction:ltr}
 .it{position:absolute;background:none;padding:2px 4px;font-weight:800;color:hsl(var(--h) 70% var(--l));border-radius:12px}
 .it.hit{background:var(--ok);color:#fff}.it.miss{opacity:.2}
 input{font:inherit;font-size:18px;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
@@ -34,13 +35,13 @@ input{font:inherit;font-size:18px;padding:10px;border-radius:12px;border:2px sol
 <body>
 <main>
 <h1>🔢 تمرین اعداد</h1>
-<p>گوش بده، انتخاب کن و عددها را پیدا کن!</p>
+<p>گوش بده، انتخاب کن و عددها را پیدا کن! 🔊 = صدا، 🐢 = آهسته</p>
 <div id="warn">صدا در این مرورگر کار نمی‌کند. لینک را در کروم یا سفاری باز کن.</div>
 <section class="card" id="s1"></section>
 <section class="card" id="s2"></section>
 <section class="card" id="find"></section>
 <section class="card" id="s4"></section>
-<section class="card"><h2>📋 کارنامه</h2><p>اسمت را بنویس. بعد از این صفحه اسکرین‌شات بگیر و در تلگرام برای من بفرست.</p><input id="rname" placeholder="اسم تو" maxlength="30"><div class="rep" id="rout"></div></section>
+<section class="card"><h2>🏆 جدول امتیاز</h2><p>اسمت را بنویس. امتیازت را با دوستانت مقایسه کن و رکورد را بشکن! 🏆 بعد از این صفحه اسکرین‌شات بگیر و در تلگرام برای من بفرست.</p><input id="rname" placeholder="اسم تو" maxlength="30"><div class="rep" id="rout"></div></section>
 </main>
 <script>
 const ones=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
@@ -48,7 +49,8 @@ const tens=["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","
 const words=n=>n<20?ones[n]:n===100?"one hundred":tens[Math.floor(n/10)]+(n%10?" "+ones[n%10]:"");
 const synth=window.speechSynthesis;
 if(!synth||typeof SpeechSynthesisUtterance==="undefined")document.getElementById("warn").style.display="block";
-function speak(n){if(!synth)return;synth.cancel();const u=new SpeechSynthesisUtterance(words(n));u.lang="en-US";u.rate=0.8;synth.speak(u)}
+function say(t,rate){if(!synth)return;synth.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=rate||0.8;synth.speak(u)}
+function speak(n,rate){say(words(n),rate)}
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
 const $id=i=>document.getElementById(i);
@@ -59,9 +61,9 @@ function report(){const n=$id("rname").value.trim()||"—",d=k=>R[k]||"—";$id(
 // cover every number 0-20, every ten 30-100, and 11 other numbers.
 function deal(){
   const sm=shuffle([...Array(21).keys()]),tn=shuffle([30,40,50,60,70,80,90,100]),mid=new Set();
-  while(mid.size<11){const n=rnd(21,99);if(n%10)mid.add(n)}
-  const md=[...mid],sz=[5,5,5,6],mz=[3,3,3,2];
-  return shuffle([0,1,2,3].map(p=>shuffle([...sm.splice(0,sz[p]),...tn.splice(0,2),...md.splice(0,mz[p])])));
+  while(mid.size<1){const n=rnd(21,99);if(n%10)mid.add(n)}
+  const md=[...mid],sz=[6,5,4,6],mz=[0,1,0,0];
+  return [0,1,2,3].map(p=>shuffle([...sm.splice(0,sz[p]),...tn.splice(0,2),...md.splice(0,mz[p])]));
 }
 let D=deal();const first=[1,1,1,1];
 function nums(p){if(first[p]){first[p]=0;return D[p]}return deal()[p]}
@@ -74,11 +76,11 @@ function distractors(n){
   while(d.size<3){const x=n<=20?rnd(0,20):rnd(11,100);if(x!==n)d.add(x)}
   return shuffle([...d].filter(x=>x!==n)).slice(0,3);
 }
-const listenGen=()=>nums(0).map(n=>({say:n,ans:n,d:distractors(n)}));
+const listenGen=()=>nums(0).map(n=>({say:n,sp:words(n),ans:n,d:distractors(n)}));
 const voiceGen=()=>nums(3).map(n=>({show:String(n),say:null,voice:true,ans:n,d:distractors(n).slice(0,2)}));
-function mk(show,ans){return{show,say:null,ans,d:shuffle([ans+1,ans-1,ans+2,ans-2,ans+10,ans-10].filter(x=>x>=0&&x<=100&&x!==ans)).slice(0,3)}}
+function mk(show,ans,sp){return{show,say:null,sp,ans,d:shuffle([ans+1,ans-1,ans+2,ans-2,ans+10,ans-10].filter(x=>x>=0&&x<=100&&x!==ans)).slice(0,3)}}
 function mathFor(n){
-  const A=(a,b)=>mk(a+" + "+b+" = ?",n),S=(a,b)=>mk(a+" − "+b+" = ?",n),c=Math.random()<.5;
+  const A=(a,b)=>mk(a+" + "+b+" = ?",n,words(a)+" plus "+words(b)+" equals"),S=(a,b)=>mk(a+" − "+b+" = ?",n,words(a)+" minus "+words(b)+" equals"),c=Math.random()<.5;
   if(n<=20){
     if(n<2||(c&&n<20)){const b=rnd(1,Math.min(9,20-n));return S(n+b,b)}
     const a=rnd(1,n-1);return A(a,n-a);
@@ -94,11 +96,11 @@ const mathGen=()=>nums(1).map(mathFor);
 
 function mount(id,title,instr,gen){
   const s=$id(id);
-  s.innerHTML=`<h2>${title}</h2><p>${instr}</p><div class="prog"></div><div class="big q"></div><div class="row"><button class="ls">🔊</button></div><div class="row opts"></div><div class="fb"></div><div class="end" hidden><div class="big sc"></div><div class="row"><button class="again">دوباره امتحان کن</button></div></div>`;
-  const $=q=>s.querySelector(q);let qs,i,sc,cur,lock,pos;
+  s.innerHTML=`<h2>${title}</h2><p>${instr}</p><div class="prog"></div><div class="big q"></div><div class="row lsrow"><button class="ls">🔊</button><button class="slow">🐢</button></div><div class="row opts"></div><div class="fb"></div><div class="end" hidden><div class="big sc"></div><div class="row"><button class="again">دوباره امتحان کن</button></div></div>`;
+  const $=q=>s.querySelector(q);let qs,i,sc,cur,lock,pos,st,pts;
   function show(){
     lock=false;cur=qs[i];$(".prog").textContent="سؤال "+(i+1)+" از "+qs.length;$(".fb").textContent="";
-    $(".q").textContent=cur.show||"";$(".ls").style.display=cur.say==null?"none":"";
+    $(".q").textContent=cur.show||"";$(".lsrow").style.display=cur.sp?"":"none";
     const o=$(".opts");o.innerHTML="";o.className="row opts"+(cur.voice?" v":"");
     const opts=shuffle([...cur.d]);opts.splice(pos[i],0,cur.ans);opts.forEach(v=>{
       const b=document.createElement("button");b.className="opt";b.dataset.v=v;b.onclick=()=>pick(b,v);
@@ -108,54 +110,70 @@ function mount(id,title,instr,gen){
         b.textContent="✓";w.append(p,b);o.appendChild(w);
       }else{b.textContent=v;o.appendChild(b)}
     });
-    if(cur.say!=null)setTimeout(()=>speak(cur.say),300);
+    if(cur.sp)setTimeout(()=>say(cur.sp),300);
   }
   function pick(b,v){
     if(lock)return;lock=true;speak(v);const f=$(".fb");
-    if(v===cur.ans){b.classList.add("ok");sc++;f.textContent="✅ آفرین!"}
-    else{b.classList.add("bad");f.textContent="❌ جواب درست: "+cur.ans+" ("+words(cur.ans)+")";s.querySelectorAll(".opt").forEach(x=>{if(+x.dataset.v===cur.ans)x.classList.add("ok")})}
+    if(v===cur.ans){b.classList.add("ok");sc++;st++;pts+=10+(st>=3?5:0);f.textContent=st>=3?"🔥 "+st+" پشت سر هم! +5":"✅ آفرین!"}
+    else{st=0;b.classList.add("bad");f.textContent="❌ جواب درست: "+cur.ans;setTimeout(()=>speak(cur.ans),900);s.querySelectorAll(".opt").forEach(x=>{if(+x.dataset.v===cur.ans)x.classList.add("ok")})}
     setTimeout(()=>{i++;i<qs.length?show():fin()},1700);
   }
-  function fin(){$(".opts").innerHTML="";$(".q").textContent="";$(".prog").textContent="";$(".fb").textContent="";$(".ls").style.display="none";$(".end").hidden=false;$(".sc").textContent="⭐ "+sc+" / "+qs.length;R[id]=sc+" / "+qs.length;report()}
-  function start(){qs=gen();pos=shuffle(qs.map((_,k)=>k%(qs[k].d.length+1)));i=0;sc=0;$(".end").hidden=true;show()}
-  $(".ls").onclick=()=>speak(cur.say);$(".again").onclick=start;start();
+  function fin(){$(".opts").innerHTML="";$(".q").textContent="";$(".prog").textContent="";$(".fb").textContent="";$(".lsrow").style.display="none";$(".end").hidden=false;endGame($,id,pts,qs.length*10+5*(qs.length-2))}
+  function start(){qs=gen();pos=shuffle(qs.map((_,k)=>k%(qs[k].d.length+1)));i=0;sc=0;st=0;pts=0;$(".end").hidden=true;show()}
+  $(".ls").onclick=()=>say(cur.sp);$(".slow").onclick=()=>say(cur.sp,.45);$(".again").onclick=start;start();
 }
 mount("s1","بخش ۱: گوش بده و انتخاب کن","دکمهٔ 🔊 را بزن و عددی را که می‌شنوی انتخاب کن.",listenGen);
 mount("s2","بخش ۲: جمع و تفریق","جواب درست را انتخاب کن.",mathGen);
 mount("s4","بخش ۴: صدای درست کدام است؟","یک عدد می‌بینی. روی 🔊 بزن و صدای هر گزینه را بشنو. بعد روی ✓ کنار صدای درست بزن.",voiceGen);
 
 (function(){
-  const F=$id("find"),N=10,MID=shuffle(Array.from({length:80},(_,i)=>i+21));let fi=0;
-  F.innerHTML=`<h2>بخش ۳: عدد را پیدا کن!</h2><p>دکمهٔ 🔊 را بزن. عدد را بشنو، در تصویر پیدا کن و روی آن بزن.</p><div class="prog"></div><div class="row"><button class="ls">🔊</button><div class="big w" style="font-size:30px"></div></div><div class="field"></div><div class="fb"></div><div class="end" hidden><div class="big sc"></div><div class="row"><button class="again">دوباره امتحان کن</button></div></div>`;
-  const $=q=>F.querySelector(q);let r,fsc,tgt,tries,lock,tg;
+  const F=$id("find"),N=6,MID=shuffle(Array.from({length:80},(_,i)=>i+21));let fi=0;
+  F.innerHTML=`<h2>بخش ۳: عدد را پیدا کن!</h2><p>دکمهٔ 🔊 را بزن. عدد را بشنو، در تصویر پیدا کن و روی آن بزن. حرف‌ها و شکل‌ها را نزن!</p><div class="prog"></div><div class="row"><button class="ls">🔊</button><button class="slow">🐢</button><div class="w" hidden></div></div><div class="field"></div><div class="fb"></div><div class="end" hidden><div class="big sc"></div><div class="row"><button class="again">دوباره امتحان کن</button></div></div>`;
+  const $=q=>F.querySelector(q);let r,fsc,tgt,tries,lock,tg,fst;
   function round(){
     tries=0;lock=false;tgt=tg[r];
     const set=new Set([tgt]);
     const pt=tgt>=13&&tgt<=19?(tgt-10)*10:(tgt>=30&&tgt%10===0&&tgt<=90?tgt/10+10:null);
     if(pt!=null)set.add(pt);
-    for(let k=0;k<8;k++)set.add(MID[(fi++)%80]);
-    while(set.size<24)set.add(rnd(0,20));
-    const arr=[...set].slice(0,24);if(!arr.includes(tgt))arr[0]=tgt;
-    const items=arr.map(n=>({t:String(n),n})).concat(["⭐","🌸","🎈","🍎","🦋","🐟"].map(t=>({t,n:null})));
+    for(let k=0;k<4;k++)set.add(MID[(fi++)%80]);
+    while(set.size<10)set.add(rnd(0,20));
+    const arr=[...set].slice(0,10);if(!arr.includes(tgt))arr[0]=tgt;
+    const L=shuffle("ACDEFHKMNPRTUWXY".split("")).slice(0,2).map(c=>Math.random()<.5?c:c.toLowerCase());const items=arr.map(n=>({t:String(n),n})).concat(["⭐","🌸","🎈"].concat(L).map(t=>({t,n:null})));
     const f=$(".field");f.innerHTML="";
-    shuffle(items).forEach((it,k)=>{
+    const cells=shuffle([...Array(20).keys()]);shuffle(items).forEach((it,j)=>{const k=cells[j];
       const b=document.createElement("button");b.className="it";b.textContent=it.t;
-      b.style.cssText=`left:${(k%5)*19+rnd(0,2)}%;top:${Math.floor(k/5)*16+rnd(0,4)}%;font-size:${rnd(20,30)}px;transform:rotate(${rnd(-30,30)}deg);--h:${rnd(0,360)}`;
+      b.style.cssText=`left:${(k%4)*24+rnd(0,4)}%;top:${Math.floor(k/4)*19+rnd(0,4)}%;font-size:${rnd(28,40)}px;transform:rotate(${rnd(-30,30)}deg);--h:${rnd(0,360)}`;
       b.onclick=()=>tap(b,it.n);f.appendChild(b);
     });
-    $(".prog").textContent="مرحله "+(r+1)+" از "+N;$(".w").textContent=words(tgt);$(".fb").textContent="";
+    $(".prog").textContent="مرحله "+(r+1)+" از "+N;$(".fb").textContent="";
     setTimeout(()=>speak(tgt),300);
   }
   function tap(b,n){
     if(lock)return;const f=$(".fb");
-    if(n===tgt){lock=true;b.classList.add("hit");if(!tries)fsc++;f.textContent="✅ آفرین!";setTimeout(()=>{r++;r<N?round():fin()},1300)}
+    if(n===tgt){lock=true;b.classList.add("hit");if(tries===0){fst++;fsc+=10+(fst>=3?5:0)}else{fst=0;fsc+=tries===1?5:0}f.textContent=tries===0&&fst>=3?"🔥 "+fst+" پشت سر هم! +5":"✅ آفرین!";setTimeout(()=>{r++;r<N?round():fin()},1300)}
     else if(n!==null){tries++;b.classList.add("miss");f.textContent="❌ دوباره امتحان کن"}
     else f.textContent="🙂 این عدد نیست!";
   }
-  function fin(){$(".field").innerHTML="";$(".prog").textContent="";$(".w").textContent="";$(".fb").textContent="";$(".end").hidden=false;$(".sc").textContent="⭐ "+fsc+" / "+N;R.find=fsc+" / "+N;report()}
-  function start(){tg=nums(2);r=0;fsc=0;$(".end").hidden=true;round()}
-  $(".ls").onclick=()=>speak(tgt);$(".again").onclick=start;start();
+  function fin(){$(".field").innerHTML="";$(".prog").textContent="";$(".w").textContent="";$(".fb").textContent="";$(".end").hidden=false;endGame($,"find",fsc,N*10+5*(N-2))}
+  function start(){tg=nums(2);r=0;fsc=0;fst=0;$(".end").hidden=true;round()}
+  $(".ls").onclick=()=>speak(tgt);$(".slow").onclick=()=>speak(tgt,.45);$(".again").onclick=start;start();
 })();
+const MX={s1:110,s2:110,find:80,s4:110},NM={s1:"بخش ۱ (گوش دادن)",s2:"بخش ۲ (جمع و تفریق)",find:"بخش ۳ (پیدا کردن عدد)",s4:"بخش ۴ (انتخاب صدا)"};
+function bestGet(k){try{return +localStorage.getItem("nb_"+k)||0}catch(e){return 0}}
+function bestSet(k,v){try{localStorage.setItem("nb_"+k,v)}catch(e){}}
+function report(){
+  const n=$id("rname").value.trim()||"—";let t=0,done=0;
+  const L=Object.keys(MX).map(k=>{if(R[k]!=null){t+=R[k];done++}return NM[k]+": "+(R[k]==null?"—":R[k]+" / "+MX[k])});
+  const lv=t>=370?"🏆 قهرمان اعداد":t>=290?"🥇 ستارهٔ اعداد":t>=200?"🥈 ماهر":t>=120?"🥉 در حال پیشرفت":"🌱 تازه‌کار";
+  $id("rout").textContent="نام: "+n+"\n"+L.join("\n")+"\n🎯 مجموع امتیاز: "+t+" / 410"+(done===4?"\nسطح: "+lv:"");
+}
+function endGame($,id,pts,max){
+  const prev=bestGet(id);R[id]=Math.max(R[id]||0,pts);bestSet(id,Math.max(prev,pts));
+  $(".sc").textContent="🎯 "+pts+" امتیاز";
+  const r=pts/max;
+  $(".fb").textContent=(r>=.9?"🏆 فوق‌العاده!":r>=.6?"👏 آفرین!":"💪 می‌توانی بهتر شوی!")+(prev&&pts>prev?" 🎉 رکورد جدید!":prev?" رکورد تو: "+prev:"");
+  $(".again").textContent="🔁 دوباره بازی کن";report();
+}
 $id("rname").oninput=report;report();
 </script>
 </body>
