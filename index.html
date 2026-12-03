@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Numbers Practice</title>
+<style>
+:root{--bg:#fff8ec;--card:#fff;--ink:#2b2b3a;--mute:#6b6b80;--accent:#ff7a45;--ok:#2e9e5b;--bad:#d64545;--line:#f0e2c8;--l:42%;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1b26;--card:#2a2736;--ink:#f3f0fa;--mute:#a9a4bd;--accent:#ff9466;--ok:#4cc17f;--bad:#ff7070;--line:#3d3950;--l:70%;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d1b26;--card:#2a2736;--ink:#f3f0fa;--mute:#a9a4bd;--accent:#ff9466;--ok:#4cc17f;--bad:#ff7070;--line:#3d3950;--l:70%;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Vazirmatn",Tahoma,system-ui,sans-serif;line-height:1.6}
+main{max-width:520px;margin:0 auto;padding:16px}
+h1{font-size:28px;margin:8px 0 4px}h2{font-size:20px;margin:0 0 6px}
+p{margin:4px 0 12px;color:var(--mute)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;margin:16px 0}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:10px 16px;background:var(--accent);color:#fff;font-weight:700;font-size:18px}
+button.opt{background:var(--bg);color:var(--ink);border:2px solid var(--line);font-size:26px;min-width:72px}
+button.opt.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+button.opt.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;justify-content:center;align-items:center;direction:ltr}
+.row.v{flex-direction:column}.vrow{display:flex;gap:10px}
+.big{font-size:40px;font-weight:800;text-align:center;direction:ltr}
+.prog{color:var(--mute);font-size:15px}
+.fb{text-align:center;font-size:22px;min-height:34px;font-weight:700}
+.field{position:relative;height:380px;border:2px dashed var(--line);border-radius:16px;overflow:hidden;direction:ltr}
+.it{position:absolute;background:none;padding:2px 4px;font-weight:800;color:hsl(var(--h) 70% var(--l));border-radius:12px}
+.it.hit{background:var(--ok);color:#fff}.it.miss{opacity:.2}
+input{font:inherit;font-size:18px;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
+.rep{white-space:pre-line;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+#warn{display:none;color:var(--bad);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>🔢 تمرین اعداد</h1>
+<p>گوش بده، انتخاب کن و عددها را پیدا کن!</p>
+<div id="warn">صدا در این مرورگر کار نمی‌کند. لینک را در کروم یا سفاری باز کن.</div>
+<section class="card" id="s1"></section>
+<section class="card" id="s2"></section>
+<section class="card" id="find"></section>
+<section class="card" id="s4"></section>
+<section class="card"><h2>📋 کارنامه</h2><p>اسمت را بنویس. بعد از این صفحه اسکرین‌شات بگیر و در تلگرام برای من بفرست.</p><input id="rname" placeholder="اسم تو" maxlength="30"><div class="rep" id="rout"></div></section>
+</main>
+<script>
+const ones=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
+const tens=["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
+const words=n=>n<20?ones[n]:n===100?"one hundred":tens[Math.floor(n/10)]+(n%10?" "+ones[n%10]:"");
+const synth=window.speechSynthesis;
+if(!synth||typeof SpeechSynthesisUtterance==="undefined")document.getElementById("warn").style.display="block";
+function speak(n){if(!synth)return;synth.cancel();const u=new SpeechSynthesisUtterance(words(n));u.lang="en-US";u.rate=0.8;synth.speak(u)}
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+const $id=i=>document.getElementById(i);
+const R={};
+function report(){const n=$id("rname").value.trim()||"—",d=k=>R[k]||"—";$id("rout").textContent="نام: "+n+"\nبخش ۱ (گوش دادن): "+d("s1")+"\nبخش ۲ (جمع و تفریق): "+d("s2")+"\nبخش ۳ (پیدا کردن عدد): "+d("find")+"\nبخش ۴ (انتخاب صدا): "+d("s4")}
+
+// Number coverage: each part gets 10 target numbers. Together the 4 parts
+// cover every number 0-20, every ten 30-100, and 11 other numbers.
+function deal(){
+  const sm=shuffle([...Array(21).keys()]),tn=shuffle([30,40,50,60,70,80,90,100]),mid=new Set();
+  while(mid.size<11){const n=rnd(21,99);if(n%10)mid.add(n)}
+  const md=[...mid],sz=[5,5,5,6],mz=[3,3,3,2];
+  return shuffle([0,1,2,3].map(p=>shuffle([...sm.splice(0,sz[p]),...tn.splice(0,2),...md.splice(0,mz[p])])));
+}
+let D=deal();const first=[1,1,1,1];
+function nums(p){if(first[p]){first[p]=0;return D[p]}return deal()[p]}
+
+function distractors(n){
+  const d=new Set();
+  if(n>=13&&n<=19)d.add((n-10)*10);
+  if(n>=30&&n%10===0&&n<=90)d.add(n/10+10);
+  if(n>20&&n%10)d.add((n%10)*10+Math.floor(n/10));
+  while(d.size<3){const x=n<=20?rnd(0,20):rnd(11,100);if(x!==n)d.add(x)}
+  return shuffle([...d].filter(x=>x!==n)).slice(0,3);
+}
+const listenGen=()=>nums(0).map(n=>({say:n,ans:n,d:distractors(n)}));
+const voiceGen=()=>nums(3).map(n=>({show:String(n),say:null,voice:true,ans:n,d:distractors(n).slice(0,2)}));
+function mk(show,ans){return{show,say:null,ans,d:shuffle([ans+1,ans-1,ans+2,ans-2,ans+10,ans-10].filter(x=>x>=0&&x<=100&&x!==ans)).slice(0,3)}}
+function mathFor(n){
+  const A=(a,b)=>mk(a+" + "+b+" = ?",n),S=(a,b)=>mk(a+" − "+b+" = ?",n),c=Math.random()<.5;
+  if(n<=20){
+    if(n<2||(c&&n<20)){const b=rnd(1,Math.min(9,20-n));return S(n+b,b)}
+    const a=rnd(1,n-1);return A(a,n-a);
+  }
+  if(n%10===0){
+    if(n===100||c){const k=rnd(1,n/10-1);return A((n/10-k)*10,k*10)}
+    const b=rnd(1,Math.min(4,(100-n)/10))*10;return S(n+b,b);
+  }
+  const t=n-n%10,o=n%10;
+  return (c||t===90)?A(t,o):S(t+10,10-o);
+}
+const mathGen=()=>nums(1).map(mathFor);
+
+function mount(id,title,instr,gen){
+  const s=$id(id);
+  s.innerHTML=`<h2>${title}</h2><p>${instr}</p><div class="prog"></div><div class="big q"></div><div class="row"><button class="ls">🔊</button></div><div class="row opts"></div><div class="fb"></div><div class="end" hidden><div class="big sc"></div><div class="row"><button class="again">دوباره امتحان کن</button></div></div>`;
+  const $=q=>s.querySelector(q);let qs,i,sc,cur,lock,pos;
+  function show(){
+    lock=false;cur=qs[i];$(".prog").textContent="سؤال "+(i+1)+" از "+qs.length;$(".fb").textContent="";
+    $(".q").textContent=cur.show||"";$(".ls").style.display=cur.say==null?"none":"";
+    const o=$(".opts");o.innerHTML="";o.className="row opts"+(cur.voice?" v":"");
+    const opts=shuffle([...cur.d]);opts.splice(pos[i],0,cur.ans);opts.forEach(v=>{
+      const b=document.createElement("button");b.className="opt";b.dataset.v=v;b.onclick=()=>pick(b,v);
+      if(cur.voice){
+        const w=document.createElement("div");w.className="vrow";
+        const p=document.createElement("button");p.textContent="🔊";p.onclick=()=>speak(v);
+        b.textContent="✓";w.append(p,b);o.appendChild(w);
+      }else{b.textContent=v;o.appendChild(b)}
+    });
+    if(cur.say!=null)setTimeout(()=>speak(cur.say),300);
+  }
+  function pick(b,v){
+    if(lock)return;lock=true;speak(v);const f=$(".fb");
+    if(v===cur.ans){b.classList.add("ok");sc++;f.textContent="✅ آفرین!"}
+    else{b.classList.add("bad");f.textContent="❌ جواب درست: "+cur.ans+" ("+words(cur.ans)+")";s.querySelectorAll(".opt").forEach(x=>{if(+x.dataset.v===cur.ans)x.classList.add("ok")})}
+    setTimeout(()=>{i++;i<qs.length?show():fin()},1700);
+  }
+  function fin(){$(".opts").innerHTML="";$(".q").textContent="";$(".prog").textContent="";$(".fb").textContent="";$(".ls").style.display="none";$(".end").hidden=false;$(".sc").textContent="⭐ "+sc+" / "+qs.length;R[id]=sc+" / "+qs.length;report()}
+  function start(){qs=gen();pos=shuffle(qs.map((_,k)=>k%(qs[k].d.length+1)));i=0;sc=0;$(".end").hidden=true;show()}
+  $(".ls").onclick=()=>speak(cur.say);$(".again").onclick=start;start();
+}
+mount("s1","بخش ۱: گوش بده و انتخاب کن","دکمهٔ 🔊 را بزن و عددی را که می‌شنوی انتخاب کن.",listenGen);
+mount("s2","بخش ۲: جمع و تفریق","جواب درست را انتخاب کن.",mathGen);
+mount("s4","بخش ۴: صدای درست کدام است؟","یک عدد می‌بینی. روی 🔊 بزن و صدای هر گزینه را بشنو. بعد روی ✓ کنار صدای درست بزن.",voiceGen);
+
+(function(){
+  const F=$id("find"),N=10,MID=shuffle(Array.from({length:80},(_,i)=>i+21));let fi=0;
+  F.innerHTML=`<h2>بخش ۳: عدد را پیدا کن!</h2><p>دکمهٔ 🔊 را بزن. عدد را بشنو، در تصویر پیدا کن و روی آن بزن.</p><div class="prog"></div><div class="row"><button class="ls">🔊</button><div class="big w" style="font-size:30px"></div></div><div class="field"></div><div class="fb"></div><div class="end" hidden><div class="big sc"></div><div class="row"><button class="again">دوباره امتحان کن</button></div></div>`;
+  const $=q=>F.querySelector(q);let r,fsc,tgt,tries,lock,tg;
+  function round(){
+    tries=0;lock=false;tgt=tg[r];
+    const set=new Set([tgt]);
+    const pt=tgt>=13&&tgt<=19?(tgt-10)*10:(tgt>=30&&tgt%10===0&&tgt<=90?tgt/10+10:null);
+    if(pt!=null)set.add(pt);
+    for(let k=0;k<8;k++)set.add(MID[(fi++)%80]);
+    while(set.size<24)set.add(rnd(0,20));
+    const arr=[...set].slice(0,24);if(!arr.includes(tgt))arr[0]=tgt;
+    const items=arr.map(n=>({t:String(n),n})).concat(["⭐","🌸","🎈","🍎","🦋","🐟"].map(t=>({t,n:null})));
+    const f=$(".field");f.innerHTML="";
+    shuffle(items).forEach((it,k)=>{
+      const b=document.createElement("button");b.className="it";b.textContent=it.t;
+      b.style.cssText=`left:${(k%5)*19+rnd(0,2)}%;top:${Math.floor(k/5)*16+rnd(0,4)}%;font-size:${rnd(20,30)}px;transform:rotate(${rnd(-30,30)}deg);--h:${rnd(0,360)}`;
+      b.onclick=()=>tap(b,it.n);f.appendChild(b);
+    });
+    $(".prog").textContent="مرحله "+(r+1)+" از "+N;$(".w").textContent=words(tgt);$(".fb").textContent="";
+    setTimeout(()=>speak(tgt),300);
+  }
+  function tap(b,n){
+    if(lock)return;const f=$(".fb");
+    if(n===tgt){lock=true;b.classList.add("hit");if(!tries)fsc++;f.textContent="✅ آفرین!";setTimeout(()=>{r++;r<N?round():fin()},1300)}
+    else if(n!==null){tries++;b.classList.add("miss");f.textContent="❌ دوباره امتحان کن"}
+    else f.textContent="🙂 این عدد نیست!";
+  }
+  function fin(){$(".field").innerHTML="";$(".prog").textContent="";$(".w").textContent="";$(".fb").textContent="";$(".end").hidden=false;$(".sc").textContent="⭐ "+fsc+" / "+N;R.find=fsc+" / "+N;report()}
+  function start(){tg=nums(2);r=0;fsc=0;$(".end").hidden=true;round()}
+  $(".ls").onclick=()=>speak(tgt);$(".again").onclick=start;start();
+})();
+$id("rname").oninput=report;report();
+</script>
+</body>
+</html>
