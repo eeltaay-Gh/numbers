@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Numbers Practice</title>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fff8ec;--card:#fff;--ink:#2b2b3a;--mute:#6b6b80;--accent:#ff7a45;--ok:#2e9e5b;--bad:#d64545;--line:#f0e2c8;--l:42%;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1b26;--card:#2a2736;--ink:#f3f0fa;--mute:#a9a4bd;--accent:#ff9466;--ok:#4cc17f;--bad:#ff7070;--line:#3d3950;--l:70%;color-scheme:dark}}
@@ -22,7 +21,7 @@ button.opt.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;justify-content:center;align-items:center;direction:ltr}
 .row.v{flex-direction:column}.vrow{display:flex;gap:10px}
 .big{font-size:40px;font-weight:800;text-align:center;direction:ltr}
-.prog{color:var(--mute);font-size:15px}
+.prog{display:inline-block;background:var(--accent);color:#fff;font-weight:800;font-size:18px;padding:4px 16px;border-radius:999px;margin:4px 0}.prog:empty{display:none}
 .fb{text-align:center;font-size:22px;min-height:34px;font-weight:700}
 .field{position:relative;height:440px;border:2px dashed var(--line);border-radius:16px;overflow:hidden;direction:ltr}
 .it{position:absolute;background:none;padding:2px 4px;font-weight:800;color:hsl(var(--h) 70% var(--l));border-radius:12px}
@@ -62,8 +61,15 @@ function report(){const n=$id("rname").value.trim()||"—",d=k=>R[k]||"—";$id(
 function deal(){
   const sm=shuffle([...Array(21).keys()]),tn=shuffle([30,40,50,60,70,80,90,100]),mid=new Set();
   while(mid.size<1){const n=rnd(21,99);if(n%10)mid.add(n)}
-  const md=[...mid],sz=[6,5,4,6],mz=[0,1,0,0];
-  return [0,1,2,3].map(p=>shuffle([...sm.splice(0,sz[p]),...tn.splice(0,2),...md.splice(0,mz[p])]));
+  const md=[...mid],sz=[3,3,4,4],mz=[0,0,0,0];
+  return [0,1,2,3].map(p=>shuffle([...sm.splice(0,sz[p]),...tn.splice(0,[1,1,2,2][p]),...md.splice(0,mz[p])]));
+}
+function deal(){
+  const core=[3,5,7,11,12,13,15,18,20,14,16,17,19];
+  const ex=shuffle([2,4,6,8,9,10,21,22,23,24,25,26,27,28,29]).slice(0,8);
+  const big=[30,50,[40,60,70,80,90][rnd(0,4)]];
+  const all=shuffle([...core,...ex,...big]);
+  return [6,6,6,6].map(n=>all.splice(0,n));
 }
 let D=deal();const first=[1,1,1,1];
 function nums(p){if(first[p]){first[p]=0;return D[p]}return deal()[p]}
@@ -92,7 +98,13 @@ function mathFor(n){
   const t=n-n%10,o=n%10;
   return (c||t===90)?A(t,o):S(t+10,10-o);
 }
-const mathGen=()=>nums(1).map(mathFor);
+function mathFor(n){
+  const A=(a,b)=>mk(a+" + "+b+" = ?",n,words(a)+" plus "+words(b)+" equals");
+  if(n<=20){const a=rnd(1,n-1);return A(a,n-a)}
+  if(n%10===0){const k=rnd(1,n/10-1);return A((n/10-k)*10,k*10)}
+  return A(n-n%10,n%10);
+}
+const mathGen=()=>nums(1).map(n=>mathFor(n<2?rnd(2,20):n));
 
 function mount(id,title,instr,gen){
   const s=$id(id);
@@ -114,16 +126,16 @@ function mount(id,title,instr,gen){
   }
   function pick(b,v){
     if(lock)return;lock=true;speak(v);const f=$(".fb");
-    if(v===cur.ans){b.classList.add("ok");sc++;st++;pts+=10+(st>=3?5:0);f.textContent=st>=3?"🔥 "+st+" پشت سر هم! +5":"✅ آفرین!"}
+    if(v===cur.ans){b.classList.add("ok");sc++;st++;pts+=5;f.textContent=st>=3?"🔥 "+st+" پشت سر هم!":"✅ آفرین!"}
     else{st=0;b.classList.add("bad");f.textContent="❌ جواب درست: "+cur.ans;setTimeout(()=>speak(cur.ans),900);s.querySelectorAll(".opt").forEach(x=>{if(+x.dataset.v===cur.ans)x.classList.add("ok")})}
     setTimeout(()=>{i++;i<qs.length?show():fin()},1700);
   }
-  function fin(){$(".opts").innerHTML="";$(".q").textContent="";$(".prog").textContent="";$(".fb").textContent="";$(".lsrow").style.display="none";$(".end").hidden=false;endGame($,id,pts,qs.length*10+5*(qs.length-2))}
+  function fin(){$(".opts").innerHTML="";$(".q").textContent="";$(".prog").textContent="";$(".fb").textContent="";$(".lsrow").style.display="none";$(".end").hidden=false;endGame($,id,Math.round(sc/qs.length*25),25)}
   function start(){qs=gen();pos=shuffle(qs.map((_,k)=>k%(qs[k].d.length+1)));i=0;sc=0;st=0;pts=0;$(".end").hidden=true;show()}
   $(".ls").onclick=()=>say(cur.sp);$(".slow").onclick=()=>say(cur.sp,.45);$(".again").onclick=start;start();
 }
 mount("s1","بخش ۱: گوش بده و انتخاب کن","دکمهٔ 🔊 را بزن و عددی را که می‌شنوی انتخاب کن.",listenGen);
-mount("s2","بخش ۲: جمع و تفریق","جواب درست را انتخاب کن.",mathGen);
+mount("s2","بخش ۲: جمع","جواب درست را انتخاب کن.",mathGen);
 mount("s4","بخش ۴: صدای درست کدام است؟","یک عدد می‌بینی. روی 🔊 بزن و صدای هر گزینه را بشنو. بعد روی ✓ کنار صدای درست بزن.",voiceGen);
 
 (function(){
@@ -135,7 +147,7 @@ mount("s4","بخش ۴: صدای درست کدام است؟","یک عدد می‌
     const set=new Set([tgt]);
     const pt=tgt>=13&&tgt<=19?(tgt-10)*10:(tgt>=30&&tgt%10===0&&tgt<=90?tgt/10+10:null);
     if(pt!=null)set.add(pt);
-    for(let k=0;k<4;k++)set.add(MID[(fi++)%80]);
+    for(let k=0;k<2;k++)set.add(MID[(fi++)%80]);
     while(set.size<10)set.add(rnd(0,20));
     const arr=[...set].slice(0,10);if(!arr.includes(tgt))arr[0]=tgt;
     const L=shuffle("ACDEFHKMNPRTUWXY".split("")).slice(0,2).map(c=>Math.random()<.5?c:c.toLowerCase());const items=arr.map(n=>({t:String(n),n})).concat(["⭐","🌸","🎈"].concat(L).map(t=>({t,n:null})));
@@ -150,26 +162,26 @@ mount("s4","بخش ۴: صدای درست کدام است؟","یک عدد می‌
   }
   function tap(b,n){
     if(lock)return;const f=$(".fb");
-    if(n===tgt){lock=true;b.classList.add("hit");if(tries===0){fst++;fsc+=10+(fst>=3?5:0)}else{fst=0;fsc+=tries===1?5:0}f.textContent=tries===0&&fst>=3?"🔥 "+fst+" پشت سر هم! +5":"✅ آفرین!";setTimeout(()=>{r++;r<N?round():fin()},1300)}
+    if(n===tgt){lock=true;b.classList.add("hit");if(tries===0){fst++;fsc+=5}else{fst=0;fsc+=tries===1?2:0}f.textContent=tries===0&&fst>=3?"🔥 "+fst+" پشت سر هم!":"✅ آفرین!";setTimeout(()=>{r++;r<N?round():fin()},1300)}
     else if(n!==null){tries++;b.classList.add("miss");f.textContent="❌ دوباره امتحان کن"}
     else f.textContent="🙂 این عدد نیست!";
   }
-  function fin(){$(".field").innerHTML="";$(".prog").textContent="";$(".w").textContent="";$(".fb").textContent="";$(".end").hidden=false;endGame($,"find",fsc,N*10+5*(N-2))}
+  function fin(){$(".field").innerHTML="";$(".prog").textContent="";$(".w").textContent="";$(".fb").textContent="";$(".end").hidden=false;endGame($,"find",Math.round(fsc/(N*5)*25),25)}
   function start(){tg=nums(2);r=0;fsc=0;fst=0;$(".end").hidden=true;round()}
   $(".ls").onclick=()=>speak(tgt);$(".slow").onclick=()=>speak(tgt,.45);$(".again").onclick=start;start();
 })();
-const MX={s1:110,s2:110,find:80,s4:110},NM={s1:"بخش ۱ (گوش دادن)",s2:"بخش ۲ (جمع و تفریق)",find:"بخش ۳ (پیدا کردن عدد)",s4:"بخش ۴ (انتخاب صدا)"};
+const MX={s1:25,s2:25,find:25,s4:25},NM={s1:"بخش ۱ (گوش دادن)",s2:"بخش ۲ (جمع)",find:"بخش ۳ (پیدا کردن عدد)",s4:"بخش ۴ (انتخاب صدا)"};
 function bestGet(k){try{return +localStorage.getItem("nb_"+k)||0}catch(e){return 0}}
 function bestSet(k,v){try{localStorage.setItem("nb_"+k,v)}catch(e){}}
 function report(){
   const n=$id("rname").value.trim()||"—";let t=0,done=0;
   const L=Object.keys(MX).map(k=>{if(R[k]!=null){t+=R[k];done++}return NM[k]+": "+(R[k]==null?"—":R[k]+" / "+MX[k])});
-  const lv=t>=370?"🏆 قهرمان اعداد":t>=290?"🥇 ستارهٔ اعداد":t>=200?"🥈 ماهر":t>=120?"🥉 در حال پیشرفت":"🌱 تازه‌کار";
-  $id("rout").textContent="نام: "+n+"\n"+L.join("\n")+"\n🎯 مجموع امتیاز: "+t+" / 410"+(done===4?"\nسطح: "+lv:"");
+  const lv=t>=90?"🏆 قهرمان اعداد":t>=70?"🥇 ستارهٔ اعداد":t>=50?"🥈 ماهر":t>=30?"🥉 در حال پیشرفت":"🌱 تازه‌کار";
+  $id("rout").textContent="نام: "+n+"\n"+L.join("\n")+"\n🎯 مجموع امتیاز: "+t+" / 100"+(done===4?"\nسطح: "+lv:"");
 }
 function endGame($,id,pts,max){
   const prev=bestGet(id);R[id]=Math.max(R[id]||0,pts);bestSet(id,Math.max(prev,pts));
-  $(".sc").textContent="🎯 "+pts+" امتیاز";
+  $(".sc").textContent="🎯 "+pts+" / "+max+" امتیاز";
   const r=pts/max;
   $(".fb").textContent=(r>=.9?"🏆 فوق‌العاده!":r>=.6?"👏 آفرین!":"💪 می‌توانی بهتر شوی!")+(prev&&pts>prev?" 🎉 رکورد جدید!":prev?" رکورد تو: "+prev:"");
   $(".again").textContent="🔁 دوباره بازی کن";report();
